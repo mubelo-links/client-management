@@ -485,26 +485,44 @@ clientForm.addEventListener("submit", function (event) {
     const inquiry = collectInquiry();
 
     /*
-     * DEMONSTRATION ONLY:
-     * This creates the inquiry object in the browser.
-     * It does NOT send files to SharePoint or a server.
+     * EMAIL INTAKE:
+     * Open a pre-addressed email containing the inquiry JSON.
+     * The customer must attach the selected documents manually
+     * before sending. The browser cannot attach local files automatically.
      */
 
-    console.log("PV Installation Inquiry:", inquiry);
-
-    console.table({
+    const emailPayload = {
         name: inquiry.name,
         phone: inquiry.phone,
         email: inquiry.email,
-        latitude: inquiry.latitude,
-        longitude: inquiry.longitude,
-        numberOfDocuments: inquiry.electricityBills.length
-    });
+        address: inquiry.address,
+        latitude: String(inquiry.latitude),
+        longitude: String(inquiry.longitude),
+        propertyType: inquiry.propertyType,
+        propertyOwnership: inquiry.propertyOwnership || "",
+        existingPV: inquiry.existingPV,
+        existingPVDetails: inquiry.existingPVDetails || "",
+        futureConsumption: inquiry.futureConsumption,
+        electricVehicle: inquiry.electricVehicle,
+        futureEquipment: inquiry.futureEquipment,
+        solarReason: inquiry.solarReason,
+        notes: inquiry.notes || "",
+        submissionDate: new Date().toISOString()
+    };
+
+    const recipient = "willem.e@mubelo.mu";
+    const subject = "SOLAR WEBSITE INQUIRY";
+    const body = JSON.stringify(emailPayload, null, 2);
+
+    const mailtoUrl =
+        "mailto:" + recipient +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+    window.location.href = mailtoUrl;
 
     showMessage(
-        "✓ Your form has passed the browser checks. " +
-        "Your inquiry has NOT been sent yet. " +
-        "Connect the submission handler to SharePoint or a backend to save your details and documents.",
+        "Your email draft should now open. Please attach the electricity bills/documents you selected on this form, then send the email. Your inquiry is not submitted until you send it.",
         "success"
     );
 });
